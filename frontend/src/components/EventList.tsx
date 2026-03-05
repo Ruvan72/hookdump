@@ -19,6 +19,7 @@ export function EventList({
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [deletingAll, setDeletingAll] = useState(false);
   const pageSize = 20;
 
   const loadEvents = useCallback(async () => {
@@ -79,6 +80,22 @@ export function EventList({
     }
   };
 
+  const handleDeleteAll = async () => {
+    if (!hook) return;
+    if (!confirm(`Delete all events for "${hook.name}"?`)) return;
+
+    setDeletingAll(true);
+    try {
+      await api.deleteAllEventsForHook(hook.id);
+      setPage(1);
+      setTimeout(loadEvents, 100);
+    } catch (err) {
+      console.error("Failed to delete all events:", err);
+    } finally {
+      setDeletingAll(false);
+    }
+  };
+
   if (!hook) {
     return (
       <div className="panel event-list">
@@ -97,7 +114,18 @@ export function EventList({
   return (
     <div className="panel event-list">
       <div className="panel-header">
-        <h2>Events ({total})</h2>
+        <div style={{ display: "flex", alignItems: "baseline", gap: "8px" }}>
+          <h2>Events ({total})</h2>
+          <button
+            className="btn btn-icon"
+            onClick={handleDeleteAll}
+            disabled={loading || deletingAll || total === 0}
+            title="Delete all events for this hook"
+            style={{ fontSize: "11px" }}
+          >
+            Delete all
+          </button>
+        </div>
         <button
           className="btn btn-secondary btn-small"
           onClick={loadEvents}

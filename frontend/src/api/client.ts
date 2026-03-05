@@ -70,6 +70,11 @@ export const api = {
       `/api/hooks/${hookId}/events?page=${page}&pageSize=${pageSize}`
     ),
 
+  deleteAllEventsForHook: (hookId: string) =>
+    request<void>(`/api/hooks/${hookId}/events`, {
+      method: "DELETE",
+    }),
+
   getEvent: (eventId: string) => request<Event>(`/api/events/${eventId}`),
 
   deleteEvent: (eventId: string) =>

@@ -71,6 +71,31 @@ export async function eventRoutes(fastify: FastifyInstance) {
     return reply.send(result);
   });
 
+  // Delete all events for a hook
+  fastify.delete<{
+    Params: { hookId: string };
+  }>("/api/hooks/:hookId/events", async (request, reply) => {
+    const { hookId } = request.params;
+
+    // Check if hook exists
+    const hook = await db
+      .select()
+      .from(hooks)
+      .where(eq(hooks.id, hookId))
+      .get();
+
+    if (!hook) {
+      return reply.status(404).send({
+        error: "not_found",
+        message: "Hook not found",
+      });
+    }
+
+    await db.delete(events).where(eq(events.hookId, hookId));
+
+    return reply.status(204).send();
+  });
+
   // Get single event
   fastify.get<{
     Params: { eventId: string };
